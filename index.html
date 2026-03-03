@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Daily Work Manager</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .cardBox {
+            background: #ffffff;
+            width: 380px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .titleText {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .inputArea {
+            display: flex;
+            gap: 6px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        #addWorkBtn {
+            padding: 7px 12px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #addWorkBtn:hover {
+            background: #0056b3;
+        }
+
+        #infoText {
+            color: red;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        #displayArea {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .itemRow {
+            background: #f1f3f5;
+            margin-top: 6px;
+            padding: 8px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.3s;
+        }
+
+        .itemRow:hover {
+            background: #e2e6ea;
+        }
+
+        .textStyle {
+            flex: 1;
+            margin-left: 8px;
+        }
+
+        .doneStyle {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .removeBtn {
+            border: none;
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .removeBtn:hover {
+            background: #a71d2a;
+        }
+
+        .bottomBar {
+            margin-top: 12px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cardBox">
+
+        <h2 class="titleText">Smart Work Manager</h2>
+
+        <div class="inputArea">
+            <input type="text" id="userInput" placeholder="Enter your work">
+            <button id="addWorkBtn">Add</button>
+        </div>
+
+        <p id="infoText"></p>
+
+        <ul id="displayArea"></ul>
+
+        <div class="bottomBar">
+            Total Works: <span id="countValue">0</span>
+        </div>
+
+    </div>
+
+    <script>
+
+        let workList = [];
+
+        const userInput = document.getElementById("userInput");
+        const addWorkBtn = document.getElementById("addWorkBtn");
+        const infoText = document.getElementById("infoText");
+        const displayArea = document.getElementById("displayArea");
+        const countValue = document.getElementById("countValue");
+
+        addWorkBtn.addEventListener("click", insertWork);
+
+        userInput.addEventListener("keypress", function(event){
+            if(event.key === "Enter"){
+                insertWork();
+            }
+        });
+
+        function insertWork(){
+
+            let enteredValue = userInput.value.trim();
+
+            if(enteredValue === ""){
+                infoText.innerHTML = "Please enter something!";
+                return;
+            }
+
+            workList.push({
+                title: enteredValue,
+                status: false
+            });
+
+            userInput.value = "";
+            infoText.innerHTML = "";
+
+            finalList();
+        }
+
+        function finalList(){
+
+            displayArea.innerHTML = "";
+
+            if(workList.length === 0){
+                infoText.innerHTML = "No work added yet.";
+            } else {
+                infoText.innerHTML = "";
+            }
+
+            for(let i = 0; i < workList.length; i++){
+
+                let row = document.createElement("li");
+                row.classList.add("itemRow");
+
+                let tickBox = document.createElement("input");
+                tickBox.type = "checkbox";
+                tickBox.checked = workList[i].status;
+
+                let textSpan = document.createElement("span");
+                textSpan.innerHTML = workList[i].title;
+                textSpan.classList.add("textStyle");
+
+                if(workList[i].status){
+                    textSpan.classList.add("doneStyle");
+                    tickBox.disabled = true;
+                }
+
+                tickBox.addEventListener("change", function(){
+                    workList[i].status = true;
+                    finalList();
+                });
+
+                let removeBtn = document.createElement("button");
+                removeBtn.innerHTML = "Remove";
+                removeBtn.classList.add("removeBtn");
+
+                removeBtn.addEventListener("click", function(){
+                    workList.splice(i,1);
+                    finalList();
+                });
+
+                row.appendChild(tickBox);
+                row.appendChild(textSpan);
+                row.appendChild(removeBtn);
+
+                displayArea.appendChild(row);
+            }
+
+            countValue.innerHTML = workList.length;
+        }
+
+    </script>
+
+</body>
+
+</html>
